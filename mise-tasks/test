@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#MISE description="Run Go tests for one day, or every day of a year"
+#USAGE arg "[day]" help="Day number, 1-25 (default: every day in the year)"
+#USAGE flag "-y --year <year>" help="Puzzle year" default="2026" env="AOC_YEAR" {
+#USAGE   choices "2025" "2026"
+#USAGE }
+#USAGE flag "-v --verbose" help="Pass -v to go test"
+#USAGE flag "-r --run <regexp>" help="Only run tests matching this regexp (go test -run)"
+set -euo pipefail
+
+# shellcheck source=mise-tasks/.lib/common.sh
+source "${MISE_PROJECT_ROOT:?run via 'mise run <task>'}/mise-tasks/.lib/common.sh"
+# shellcheck source=mise-tasks/.lib/aoc.sh
+source "${MISE_PROJECT_ROOT}/mise-tasks/.lib/aoc.sh"
+
+year="${usage_year?}"
+aoc_require_go_year "$year"
+
+go_args=()
+[[ "${usage_verbose:-false}" == "true" ]] && go_args+=(-v)
+[[ -n "${usage_run:-}" ]] && go_args+=(-run "${usage_run}")
+
+if [[ -n "${usage_day:-}" ]]; then
+  days=("${usage_day}")
+else
+  days=()
+  while IFS= read -r d; do days+=("$d"); done < <(aoc_list_days "$year")
+  [[ ${#days[@]} -gt 0 ]] || die "No Go days found under ${year}/."
+fi
+
+failed=()
+for day in "${days[@]}"; do
+  dir="$(aoc_day_dir "$year" "$day")"
+  log_step "Testing ${year} Day $((10#${day}))"
+  rc=0
+  # ${arr[@]+...} keeps bash 3.2 happy with an empty array under set -u.
+  (cd "$dir" && go test ${go_args[@]+"${go_args[@]}"} .) || rc=$?
+  [[ "$rc" -eq 0 ]] || failed+=("Day $((10#${day}))")
+done
+
+[[ ${#failed[@]} -eq 0 ]] || die "Tests failed for ${year}: ${failed[*]}."
+log_ok "All tests passed for ${year} (${#days[@]} day(s))"
