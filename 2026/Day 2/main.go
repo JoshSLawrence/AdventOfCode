@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"fmt"
 	"log"
 	"os"
 	"strconv"
@@ -26,9 +27,21 @@ func GetInput(filename string) string {
 }
 
 type Waypoint struct {
-	Color string
-	Index int
-	Slug  string
+	Color         string
+	Index         int
+	Slug          string
+	FurthestOrder string
+}
+
+func GetWaypoints() map[string]Waypoint {
+	return map[string]Waypoint{
+		"r": {Color: "red", Index: 0, Slug: "r", FurthestOrder: "rvbgyo"},
+		"o": {Color: "orange", Index: 1, Slug: "o", FurthestOrder: "orvbgy"},
+		"y": {Color: "yellow", Index: 2, Slug: "y", FurthestOrder: "yorvbg"},
+		"g": {Color: "green", Index: 3, Slug: "g", FurthestOrder: "gyorvb"},
+		"b": {Color: "blue", Index: 4, Slug: "b", FurthestOrder: "bgyorv"},
+		"v": {Color: "violet", Index: 5, Slug: "v", FurthestOrder: "vbgyor"},
+	}
 }
 
 func GetDistanceToNextWayPoint(current Waypoint, target Waypoint) int {
@@ -73,15 +86,8 @@ func Visualize(current Waypoint, target Waypoint, distance int) {
 }
 
 func Travese(program string) int {
+	waypoints := GetWaypoints()
 	traveled := 0
-	waypoints := map[string]Waypoint{
-		"r": {Color: "red", Index: 0, Slug: "r"},
-		"o": {Color: "orange", Index: 1, Slug: "o"},
-		"y": {Color: "yellow", Index: 2, Slug: "y"},
-		"g": {Color: "green", Index: 3, Slug: "g"},
-		"b": {Color: "blue", Index: 4, Slug: "b"},
-		"v": {Color: "violet", Index: 5, Slug: "v"},
-	}
 	current := waypoints["r"]
 	for _, instruction := range program {
 		target := waypoints[string(instruction)]
@@ -93,7 +99,44 @@ func Travese(program string) int {
 	return traveled
 }
 
+func GetNextFurthestWaypoint(waypoint Waypoint, data map[string]int) (string, error) {
+	for _, ins := range waypoint.FurthestOrder {
+		value, ok := data[string(ins)]
+		if ok && value > 0 {
+			return string(ins), nil
+		}
+	}
+	return "", fmt.Errorf("No waypoint found")
+}
+
+func GetLongestPath(program string) string {
+	waypoints := GetWaypoints()
+
+	data := make(map[string]int)
+	for _, instruction := range program {
+		data[string(instruction)] += 1
+	}
+
+	next := "r"
+	var new_program strings.Builder
+	for {
+		next, err := GetNextFurthestWaypoint(waypoints[next], data)
+		if err != nil {
+			break
+		}
+		new_program.WriteString(next)
+		data[next] -= 1
+	}
+
+	return new_program.String()
+}
+
+func TestPoint() string {
+	return ""
+}
+
 func main() {
 	program := GetInput("input.txt")
 	log.Printf("Distance traveled: %d", Travese(program))
+	log.Printf("Longest Distance Possible: %d", Travese(GetLongestPath(program)))
 }
