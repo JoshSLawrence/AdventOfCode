@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Run a day's solution (go run) against its input.txt"
+#USAGE arg "<day>" help="Day number, 1-25"
+#USAGE flag "-y --year <year>" help="Puzzle year" default="2026" env="AOC_YEAR" {
+#USAGE   choices "2025" "2026"
+#USAGE }
+set -euo pipefail
+
+# shellcheck source=mise-tasks/.lib/common.sh
+source "${MISE_PROJECT_ROOT:?run via 'mise run <task>'}/mise-tasks/.lib/common.sh"
+# shellcheck source=mise-tasks/.lib/aoc.sh
+source "${MISE_PROJECT_ROOT}/mise-tasks/.lib/aoc.sh"
+
+year="${usage_year?}"
+aoc_require_go_year "$year"
+dir="$(aoc_day_dir "$year" "${usage_day?}")"
+
+log_step "Running ${year} Day $((10#${usage_day}))"
+cd "$dir"
+[[ -f input.txt ]] || die "Missing ${year}/Day $((10#${usage_day}))/input.txt; save your puzzle input there."
+go run .

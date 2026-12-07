@@ -7,6 +7,22 @@ as an excuse to try new things each.
 
 Happy Holidays!
 
+## Running Solutions
+
+The Go years (2025 and 2026) have [mise](https://mise.jdx.dev) tasks at the
+repository root. The year defaults to 2026. Pass `--year` (or set `AOC_YEAR`)
+to pick another year.
+
+```sh
+mise install                  # Go plus the shell linters
+mise run main 2               # go run 2026/Day 2 against its input.txt
+mise run main 3 --year 2025   # same, for 2025
+mise run test 2               # go test for 2026 Day 2
+mise run test 2 -v -r Part2   # verbose, only tests matching "Part2"
+mise run test                 # every 2026 day
+mise run check                # lint the task scripts, then run every test
+```
+
 ## Solutions
 
 ### 2025
